@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NumPy and pandas gap fill</title>
+<meta name="claude:search" content="An interactive fill-in-the-gaps reading exercise about NumPy and pandas with 20 blanks. Learners read a short story about a café owner analysing her sales, then type or tap words from a word bank to complete it and check their score. Styled like a printed school worksheet with a word bank, numbered gaps and instant marking.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=Archivo:wght@400;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a clear, friendly classroom worksheet — calm, exact, a little playful in the story.
+   IDEA: a printed reading-comprehension sheet with a word bank and numbered gaps.
+   PICTURE: the passage itself, with live gaps and a word bank you tap to fill them.
+   COLOUR and TYPE: Swiss timetable — white, black, signal red; Archivo wide for titles, Archivo for text, mono for code.
+   LAYOUT: title + score row, sticky word bank, one readable column of story, controls at the end. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--soft:light-dark(#5b5b5b,#b3b3b3);--line:light-dark(#d9d9d9,#2c2c2c);--red:#e4002b;--ok:light-dark(#0a7d3b,#4cd38a);--bad:light-dark(#c40024,#ff6b7f);--chip:light-dark(#f2f2f2,#1d1d1d);--code:light-dark(#f4f4f4,#181818)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.75 Archivo,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:860px;margin:0 auto;padding:0 max(5vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{border-top:10px solid var(--ink);padding:32px 0 20px}
+.kicker{font-weight:600;color:var(--red);margin:0 0 6px;font-size:15px}
+h1{font-family:Archivo,system-ui,sans-serif;font-stretch:112%;font-weight:800;font-size:clamp(32px,6vw,50px);line-height:1.05;margin:0 0 14px;text-wrap:balance}
+.intro{color:var(--soft);margin:0;max-width:62ch}
+.status{display:flex;gap:24px;align-items:flex-end;flex-wrap:wrap;margin-top:22px;padding-top:16px;border-top:2px solid var(--ink)}
+.big{font-family:Archivo,sans-serif;font-stretch:112%;font-weight:800;font-size:clamp(34px,7vw,52px);line-height:1}
+.lbl{font-size:14px;color:var(--soft)}
+.bar{flex:1 1 200px;height:10px;background:var(--chip);border-radius:5px;overflow:hidden;margin-bottom:8px}
+.bar i{display:block;height:100%;width:0;background:var(--ink);transition:width .3s}
+</style>
+<div class="wrap">
+<header>
+<p class="kicker">Reading · Python data tools · 20 gaps</p>
+<h1>Dilnoza and the café data mystery</h1>
+<p class="intro">Read the story and fill each gap with the right word. Tap a word in the word bank to put it in the selected gap, or type it yourself. Each word is used once — four words are extra and don’t fit anywhere.</p>
+<div class="status">
+<div><div class="big" id="filled">0/20</div><div class="lbl">gaps filled</div></div>
+<div class="bar" aria-hidden="true"><i id="prog"></i></div>
+<div><div class="big" id="score">–</div><div class="lbl">score after checking</div></div>
+</div>
+</header>
+</div>
+
+<style>
+.bank{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--ink);padding:12px 0}
+.bank .wrap{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bank b{font-size:14px;margin-right:4px}
+.chip{font:500 15px/1 "JetBrains Mono",ui-monospace,monospace;background:var(--chip);color:var(--ink);border:1.5px solid var(--line);border-radius:999px;padding:10px 14px;min-height:44px;cursor:pointer}
+.chip:hover{border-color:var(--ink)}
+.chip:focus-visible,.gap:focus-visible,button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.chip.used{opacity:.35;text-decoration:line-through}
+.chip{font-size:14px;padding:8px 12px;min-height:40px}
+@media(max-width:700px){.bank .wrap{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.chip{flex:none}}
+</style>
+<div class="bank" aria-label="Word bank"><div class="wrap"><b>Word bank</b><span id="chips" style="display:contents"></span></div></div>
+
+<style>
+article{padding:28px 0 8px}
+article p{margin:0 0 22px}
+article h2{font-size:15px;font-weight:600;color:var(--red);margin:30px 0 8px}
+code{font:500 15px/1.6 "JetBrains Mono",ui-monospace,monospace;background:var(--code);padding:3px 6px;border-radius:4px;overflow-wrap:anywhere}
+.g{display:inline-flex;align-items:baseline;gap:4px;white-space:nowrap}
+.n{font:600 12px/1 Archivo,sans-serif;background:var(--ink);color:var(--bg);border-radius:4px;padding:3px 5px;position:relative;top:-2px}
+.gap{font:500 16px/1.2 "JetBrains Mono",ui-monospace,monospace;color:var(--ink);background:transparent;border:0;border-bottom:2px solid var(--ink);padding:4px 2px;text-align:center;min-height:34px;border-radius:0}
+.gap.sel{background:light-dark(#fff1f3,#2a0d13);border-bottom-color:var(--red)}
+.gap.ok{border-bottom-color:var(--ok);color:var(--ok)}
+.gap.bad{border-bottom-color:var(--bad);color:var(--bad);background:light-dark(#fff1f3,#2a0d13)}
+.gap.shown{color:var(--soft);font-style:italic}
+.fix{font:500 13px/1 "JetBrains Mono",monospace;color:var(--ok)}
+.sample{font-size:13px;color:var(--soft);margin-top:-6px}
+</style>
+<div class="wrap">
+<article id="story">
+<h2>The notebook</h2>
+<p>Dilnoza runs a small café in Tashkent. Every evening she writes down how many cups of tea and coffee she sold. After a month her notebook is full of numbers, and she decides to let Python find the patterns. Her first tool is NumPy, the library that gives Python fast maths. Its main object is the <span data-a="array"></span>: a grid of values in which every element has the same data type. She can check that type at any time with the <span data-a="dtype"></span> attribute.</p>
+
+<h2>First steps with NumPy</h2>
+<p>She types her first week of tea sales: <code>tea = np.array([42, 38, 51, 47, 60, 75, 68])</code>. To see its size, she looks at <code>tea.<span data-a="shape"></span></code>, which tells her <code>(7,)</code>. Each cup costs 5,000 so’m, so she writes <code>income = tea * 5000</code>. There is no <code>for</code> loop: the whole array is processed in one go. This style is called <span data-a="vectorized"></span> code, and it is much faster than looping over a list.</p>
+
+<p>When she multiplies the array by a single number, NumPy quietly “stretches” that number to match every element. This rule is called <span data-a="broadcasting"></span>. Next, she wants to turn 28 days of sales into 4 rows of 7 days, so she writes <code>sales.<span data-a="reshape"></span>(4, 7)</code>. To find the average sales for each day of the week, she calls <code>sales.<span data-a="mean"></span>(axis=0)</code>. The <span data-a="axis"></span> argument tells NumPy which direction to work in: 0 means “down the rows”, giving one result per column.</p>
+
+<h2>Enter pandas</h2>
+<p>NumPy is great for numbers, but her notebook also has dates and drink names. Time for <span data-a="pandas"></span>, a library built on top of NumPy. Its most important object is the <span data-a="DataFrame"></span>, a table with labelled rows and columns — like a spreadsheet inside Python. Each single column of that table is called a <span data-a="Series"></span>.</p>
+
+<p>She types her notebook into a file and loads it with <code>df = pd.<span data-a="read_csv"></span>("cafe.csv")</code>. To peek at the first five rows she runs <code>df.<span data-a="head"></span>()</code>, and to get the count, mean, minimum and maximum of every numeric column at once she uses <code>df.<span data-a="describe"></span>()</code>.</p>
+
+<h2>Cleaning and asking questions</h2>
+<p>Something looks odd: a few prices appear as <span data-a="NaN"></span>, which stands for “Not a Number” and means the value is missing. Instead of deleting those rows, she fills the gaps with the average price: <code>df["price"] = df["price"].<span data-a="fillna"></span>(df["price"].mean())</code>.</p>
+
+<p>Now she can ask questions. With the dates set as the index, she picks one day by its label using <code>df.<span data-a="loc"></span>["2026-03-08"]</code>, and she picks the first ten rows by their position using <code>df.<span data-a="iloc"></span>[:10]</code>. Finally, the big question: which drink earns the most? <code>df.<span data-a="groupby"></span>("drink")["income"].sum()</code> adds up the income for each drink — and the winner is green tea.</p>
+
+<p>Happy with the result, she saves the clean table for her accountant with <code>df.<span data-a="to_csv"></span>("cafe_clean.csv", index=False)</code>. A month of messy notes became one clear answer in about twenty lines of code.</p>
+<p class="sample">The café and its numbers are made up for this exercise.</p>
+</article>
+</div>
+
+<style>
+.controls{display:flex;flex-wrap:wrap;gap:12px;padding:8px 0 20px}
+button{font:600 16px/1 Archivo,sans-serif;min-height:48px;padding:0 22px;border-radius:6px;cursor:pointer;border:2px solid var(--ink);background:transparent;color:var(--ink)}
+button.primary{background:var(--red);border-color:var(--red);color:#fff}
+.msg{min-height:28px;margin:0 0 12px;font-weight:600}
+.key{border-top:2px solid var(--ink);padding:18px 0 48px;display:none}
+.key.on{display:block}
+.key ol{columns:2 220px;margin:0;padding-left:1.4em;font:500 15px/1.9 "JetBrains Mono",monospace}
+footer{color:var(--soft);font-size:14px;padding-bottom:40px}
+</style>
+<div class="wrap">
+<div class="controls">
+<button class="primary" id="check" type="button">Check answers</button>
+<button id="hint" type="button">Hint for selected gap</button>
+<button id="show" type="button">Show answers</button>
+<button id="reset" type="button">Start again</button>
+</div>
+<p class="msg" id="msg" role="status" aria-live="polite"></p>
+<section class="key" id="key"><h2 style="font-size:15px;margin:0 0 10px">Answer key</h2><ol id="keylist"></ol></section>
+<footer>Tip: press Enter in a gap to jump to the next one.</footer>
+</div>
+
+<script>
+{
+const extras=["append","tuple","print","plot"];
+const spans=[...document.querySelectorAll('#story [data-a]')];
+const answers=spans.map(s=>s.dataset.a);
+let sel=0;
+const KEY='np-pd-gapfill-v1';
+spans.forEach((s,i)=>{
+  const a=s.dataset.a;
+  s.className='g';
+  s.innerHTML=`<span class="n">${i+1}</span><input class="gap" id="g${i}" aria-label="Gap ${i+1}" autocomplete="off" autocapitalize="off" spellcheck="false" style="width:${Math.max(a.length+3,7)}ch">`;
+});
+const inputs=answers.map((_,i)=>document.getElementById('g'+i));
+const norm=v=>v.trim().replace(/^\.|\(\)$/g,'').toLowerCase();
+const words=[...answers,...extras].sort((a,b)=>a.toLowerCase().localeCompare(b.toLowerCase()));
+const chipsEl=document.getElementById('chips');
+chipsEl.innerHTML=words.map(w=>`<button class="chip" type="button" data-w="${w}">${w}</button>`).join('');
+const chips=[...chipsEl.children];
+
+function select(i){sel=i;inputs.forEach((x,j)=>x.classList.toggle('sel',j===i))}
+function refresh(){
+  const vals=inputs.map(x=>norm(x.value));
+  const n=vals.filter(Boolean).length;
+  document.getElementById('filled').textContent=n+'/20';
+  document.getElementById('prog').style.width=(n/20*100)+'%';
+  const used=vals.slice();
+  chips.forEach(c=>{const k=used.indexOf(c.dataset.w.toLowerCase());c.classList.toggle('used',k>-1);if(k>-1)used[k]=null});
+  try{localStorage.setItem(KEY,JSON.stringify(inputs.map(x=>x.value)))}catch(e){}
+}
+function clearMarks(){inputs.forEach(x=>x.classList.remove('ok','bad','shown'));document.getElementById('score').textContent='–'}
+function nextEmpty(from){for(let k=1;k<=20;k++){const j=(from+k)%20;if(!inputs[j].value.trim())return j}return from}
+
+inputs.forEach((x,i)=>{
+  x.addEventListener('focus',()=>select(i));
+  x.addEventListener('input',()=>{x.classList.remove('ok','bad','shown');refresh()});
+  x.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const j=Math.min(i+1,19);inputs[j].focus()}});
+});
+chipsEl.addEventListener('click',e=>{
+  const c=e.target.closest('.chip');if(!c)return;
+  const x=inputs[sel];x.value=c.dataset.w;x.classList.remove('ok','bad','shown');refresh();
+  const j=nextEmpty(sel);select(j);
+  inputs[j].scrollIntoView({block:'center',behavior:'smooth'});
+});
+document.getElementById('check').addEventListener('click',()=>{
+  let ok=0;
+  inputs.forEach((x,i)=>{x.classList.remove('ok','bad','shown');if(!x.value.trim())return;const good=norm(x.value)===answers[i].toLowerCase();x.classList.add(good?'ok':'bad');if(good)ok++});
+  document.getElementById('score').textContent=ok+'/20';
+  const empty=inputs.filter(x=>!x.value.trim()).length;
+  const m=ok===20?'Perfect — all 20 correct!':ok>=15?`Great work: ${ok} correct.`:`${ok} correct so far.`;
+  document.getElementById('msg').textContent=m+(empty?` ${empty} gap${empty>1?'s are':' is'} still empty.`:'')+(ok<20?' Red gaps need another look.':'');
+});
+document.getElementById('hint').addEventListener('click',()=>{
+  const a=answers[sel];
+  document.getElementById('msg').textContent=`Gap ${sel+1}: the word starts with “${a[0]}” and has ${a.length} characters.`;
+  inputs[sel].focus();
+});
+document.getElementById('show').addEventListener('click',()=>{
+  inputs.forEach((x,i)=>{if(norm(x.value)!==answers[i].toLowerCase()){x.value=answers[i];x.classList.remove('ok','bad');x.classList.add('shown')}});
+  document.getElementById('keylist').innerHTML=answers.map(a=>`<li>${a}</li>`).join('');
+  document.getElementById('key').classList.add('on');
+  document.getElementById('msg').textContent='Answers filled in. Grey italic gaps were wrong or empty.';
+  refresh();
+});
+document.getElementById('reset').addEventListener('click',()=>{
+  inputs.forEach(x=>x.value='');clearMarks();document.getElementById('key').classList.remove('on');
+  document.getElementById('msg').textContent='';refresh();select(0);inputs[0].focus();
+});
+try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(Array.isArray(saved)&&saved.length===20)saved.forEach((v,i)=>inputs[i].value=String(v||''))}catch(e){}
+select(0);refresh();
+}
+</script>
+</body>
+</html>
